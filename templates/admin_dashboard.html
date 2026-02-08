@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMAX | Executive Admin</title>
+    {% load humanize %}
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=Poppins:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* --- CORE VARIABLES --- */
+        :root {
+            --primary-red: #D81F26;
+            --hover-red: #b9151b;
+            --dark-text: #2b2b2b;
+            --light-text: #888888;
+            --bg-light: #f4f5f7;
+            --sidebar-width: 280px;
+            --card-radius: 12px;
+            --shadow-soft: 0 10px 40px rgba(0, 0, 0, 0.04);
+            --shadow-hover: 0 20px 50px rgba(216, 31, 38, 0.15);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--dark-text);
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        .brand-font {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: #ffffff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 30px;
+            z-index: 1000;
+            box-shadow: 5px 0 30px rgba(0, 0, 0, 0.02);
+            border-right: 1px solid rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            font-size: 2rem;
+            color: var(--primary-red);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .nav-category {
+            font-size: 0.75rem;
+            color: var(--light-text);
+            font-weight: 600;
+            margin-bottom: 10px;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            color: var(--dark-text);
+            padding: 10px 15px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            border-left: 4px solid transparent;
+            cursor: pointer;
+        }
+
+        .nav-link i {
+            width: 30px;
+            font-size: 1.1rem;
+            color: #aaa;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(216, 31, 38, 0.05);
+            color: var(--primary-red);
+            border-left-color: var(--primary-red);
+        }
+
+        .nav-link:hover i,
+        .nav-link.active i {
+            color: var(--primary-red);
+        }
+
+        .btn-logout {
+            margin-top: auto;
+            background: #fff0f0;
+            color: var(--primary-red);
+            font-weight: 600;
+            border: 1px solid #ffcccc;
+        }
+
+        .btn-logout:hover {
+            background: var(--primary-red);
+            color: white;
+            border-color: var(--primary-red);
+        }
+
+        .btn-logout i {
+            color: inherit;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 40px;
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- CARDS & WIDGETS --- */
+        .dashboard-card {
+            background: white;
+            border-radius: var(--card-radius);
+            padding: 25px;
+            border: none;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 600;
+            font-family: 'Oswald', sans-serif;
+        }
+
+        .metric-label {
+            color: var(--light-text);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-icon-bg {
+            position: absolute;
+            right: -20px;
+            bottom: -20px;
+            font-size: 8rem;
+            color: rgba(0, 0, 0, 0.03);
+            transform: rotate(-15deg);
+        }
+
+        .trend-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .trend-up {
+            background: #e6f7e9;
+            color: #2e7d32;
+        }
+
+        .trend-down {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        /* --- TABLES --- */
+        .table-custom thead th {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 400;
+            color: var(--light-text);
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+
+        .table-custom tbody td {
+            padding: 15px 0;
+            vertical-align: middle;
+            border-bottom: 1px solid #f8f8f8;
+        }
+
+        /* --- MOVIE POSTERS --- */
+        .movie-thumb-list {
+            width: 50px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        /* --- BUTTONS --- */
+        .btn-red {
+            background: var(--primary-red);
+            color: white;
+            border-radius: 8px;
+            padding: 10px 25px;
+            font-weight: 500;
+            border: none;
+            transition: 0.3s;
+        }
+
+        .btn-red:hover {
+            background: var(--hover-red);
+            color: white;
+            box-shadow: 0 5px 15px rgba(216, 31, 38, 0.3);
+        }
+
+        /* --- FINANCE SPECIFIC --- */
+        .finance-card {
+            border-left: 4px solid var(--primary-red);
+        }
+
+        .finance-card .value {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .finance-card .label {
+            font-size: 0.85rem;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="sidebar">
+        <a href="#" class="sidebar-brand">
+            <i class="fas fa-film me-3"></i> CINEMAX
+        </a>
+
+        <div class="nav-category">Main Menu</div>
+        <a class="nav-link active" onclick="switchTab('dashboard', this)">
+            <i class="fas fa-columns"></i> Dashboard
+        </a>
+        <a class="nav-link" onclick="switchTab('booking', this)">
+            <i class="fas fa-ticket-alt"></i> Booking Desk
+        </a>
+        <a class="nav-link" onclick="switchTab('customers', this)">
+            <i class="fas fa-users"></i> Customers
+        </a>
+
+        <div class="nav-category">Management</div>
+        <a class="nav-link" onclick="switchTab('now-showing', this)">
+            <i class="fas fa-play-circle"></i> Now Showing
+        </a>
+        <a class="nav-link" onclick="switchTab('upcoming', this)">
+            <i class="fas fa-calendar-plus"></i> Upcoming Movies
+        </a>
+        <a class="nav-link" onclick="switchTab('theaters', this)">
+            <i class="fas fa-building"></i> Theater List
+        </a>
+
+        <div class="nav-category">Financial Reports</div>
+        <a class="nav-link" onclick="switchTab('finance', this)">
+            <i class="fas fa-file-invoice-dollar"></i> Revenue Breakdown
+        </a>
+
+        <a href="/" class="nav-link btn-logout mt-4 mb-2">
+            <i class="fas fa-sign-out-alt"></i> Logout Securely
+        </a>
+    </nav>
+
+    <div class="main-content">
+
+        <div id="view-dashboard" class="view-section active">
+            <div class="d-flex justify-content-between align-items-end mb-5">
+                <div>
+                    <h4 class="text-secondary mb-1">Overview</h4>
+                    <h2 class="fw-bold m-0">Executive Dashboard</h2>
+                </div>
+                <div class="d-flex gap-3">
+                    <div class="bg-white p-2 rounded shadow-sm d-flex align-items-center px-3">
+                        <i class="far fa-calendar-alt text-danger me-2"></i>
+                        <span class="fw-bold small" id="currentDate"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-xl-3 col-md-6">
+                    <div class="dashboard-card">
+                        <i class="fas fa-wallet metric-icon-bg"></i>
+                        <p class="metric-label">Total Revenue</p>
+                        <div class="d-flex align-items-end gap-3">
+                            <div class="metric-value">₹{{ total_revenue|intcomma }}</div>
+                            <span class="trend-badge trend-up"><i class="fas fa-arrow-up"></i> 12%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="dashboard-card">
+                        <i class="fas fa-ticket-alt metric-icon-bg"></i>
+                        <p class="metric-label">Tickets Sold</p>
+                        <div class="d-flex align-items-end gap-3">
+                            <div class="metric-value">{{ tickets_sold }}</div>
+                            <span class="trend-badge trend-up"><i class="fas fa-arrow-up"></i> 5.4%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="dashboard-card">
+                        <i class="fas fa-calculator metric-icon-bg"></i>
+                        <p class="metric-label">Net Profit</p>
+                        <div class="d-flex align-items-end gap-3">
+                            <div class="metric-value text-success">₹{{ net_profit|intcomma }}</div>
+                            <span class="trend-badge trend-up"><i class="fas fa-arrow-up"></i> 8%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="dashboard-card">
+                        <i class="fas fa-film metric-icon-bg"></i>
+                        <p class="metric-label">Live Shows</p>
+                        <div class="d-flex align-items-end gap-3">
+                            <div class="metric-value">{{ live_shows }}</div>
+                            <span class="text-secondary small fw-bold">Active Showtimes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="dashboard-card">
+                        <h5 class="fw-bold mb-4">Revenue Trend</h5>
+                        <canvas id="mainChart" height="120"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="dashboard-card">
+                        <h5 class="fw-bold mb-4">Audience</h5>
+                        <canvas id="doughnutChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-booking" class="view-section">
+            <h2 class="fw-bold mb-4">Manual Booking Desk</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="dashboard-card">
+                        <h5 class="fw-bold mb-3">Create New Booking</h5>
+                        <form action="{% url 'admin_create_booking' %}" method="POST">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="{{ booking_form.show.id_for_label }}" class="form-label">Select Show</label>
+                                {{ booking_form.show }}
+                                <script>
+                                    // Simple script to style the Django-generated select widget
+                                    (function () {
+                                        var select = document.getElementById("{{ booking_form.show.id_for_label }}");
+                                        if (select) {
+                                            select.style.width = "100%";
+                                            select.style.padding = "10px";
+                                            select.style.borderRadius = "6px";
+                                            select.style.border = "1px solid #dee2e6";
+                                        }
+                                    })();
+                                </script>
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ booking_form.seats.id_for_label }}" class="form-label">Seat
+                                    Numbers</label>
+                                <input type="text" name="{{ booking_form.seats.name }}"
+                                    id="{{ booking_form.seats.id_for_label }}" class="form-control"
+                                    placeholder="e.g. A1, A2" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ booking_form.customer_email.id_for_label }}" class="form-label">Customer
+                                    Email (Optional)</label>
+                                <input type="email" name="{{ booking_form.customer_email.name }}"
+                                    id="{{ booking_form.customer_email.id_for_label }}" class="form-control"
+                                    placeholder="Leave empty to book as Admin">
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100">Confirm Booking</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="dashboard-card d-flex flex-column align-items-center justify-content-center text-center p-4"
+                        style="height: 100%;">
+                        <i class="fas fa-info-circle fa-2x text-secondary mb-3"></i>
+                        <h5>Quick Guide</h5>
+                        <p class="text-secondary small">
+                            1. Select an active show from the dropdown.<br>
+                            2. Enter seat numbers separated by commas (e.g., A1, A2).<br>
+                            3. Entering a customer email will link the booking to their account if it exists.<br>
+                            4. If left empty, the booking is recorded under your Admin account.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-customers" class="view-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold m-0">Customer Database</h2>
+                <button class="btn btn-outline-dark"><i class="fas fa-download me-2"></i> Export</button>
+            </div>
+            <div class="dashboard-card">
+                <div class="table-responsive">
+                    <table class="table table-custom table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Status</th>
+                                <th>Spend</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for customer in customers %}
+                            <tr>
+                                <td>#C{{ customer.id }}</td>
+                                <td class="fw-bold">{{ customer.username }}</td>
+                                <td><span class="badge bg-light text-dark border">Customer</span></td>
+                                <td>{{ customer.email }}</td>
+                                <td><button class="btn btn-sm btn-light"><i class="fas fa-ellipsis-h"></i></button></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center">No customers found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-now-showing" class="view-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold m-0">Now Showing</h2>
+                <button class="btn-red" data-bs-toggle="modal" data-bs-target="#addMovieModal"><i
+                        class="fas fa-plus me-2"></i> Add Movie</button>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="table-responsive">
+                    <table class="table table-custom table-hover">
+                        <thead>
+                            <tr>
+                                <th>Poster</th>
+                                <th>Movie Title</th>
+                                <th>Genre</th>
+                                <th>Duration</th>
+                                <th>Format</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movie in movies %}
+                            <tr>
+                                <td>
+                                    {% if movie.poster_image %}
+                                    <img src="{{ movie.poster_image.url }}" class="movie-thumb-list">
+                                    {% else %}
+                                    <img src="https://via.placeholder.com/50x70" class="movie-thumb-list">
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ movie.title }}</div>
+                                </td>
+                                <td>{{ movie.genre }}</td>
+                                <td>{{ movie.duration_minutes }}m</td>
+                                <td><span class="badge bg-dark">{{ movie.language }}</span></td>
+                                <td><span class="badge bg-success">Live</span></td>
+                                <td>
+                                    <a href="{% url 'admin_delete_movie' movie.id %}"
+                                        class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Delete this movie?');">Delete</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center">No movies currently showing.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-upcoming" class="view-section">
+            <h2 class="fw-bold mb-4">Upcoming Releases</h2>
+            <div class="row g-4">
+                {% for item in upcoming %}
+                <div class="col-md-3">
+                    <div class="dashboard-card p-0 h-100">
+                        {% if item.poster_image %}
+                        <img src="{{ item.poster_image.url }}" class="w-100" style="height: 250px; object-fit: cover;">
+                        {% else %}
+                        <img src="https://via.placeholder.com/300x400" class="w-100"
+                            style="height: 250px; object-fit: cover;">
+                        {% endif %}
+                        <div class="p-3">
+                            <span class="badge bg-warning text-dark mb-2">{{ item.date }}</span>
+                            <h5 class="fw-bold">{{ item.title }}</h5>
+                            <a href="{% url 'admin_delete_upcoming' item.id %}"
+                                class="btn btn-sm btn-outline-danger w-100 mt-2"
+                                onclick="return confirm('Remove this upcoming movie?');">Remove</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                <div class="col-md-3">
+                    <div class="dashboard-card d-flex flex-column align-items-center justify-content-center h-100"
+                        style="border: 2px dashed #ddd; background: transparent; cursor: pointer;"
+                        data-bs-toggle="modal" data-bs-target="#addUpcomingModal">
+                        <i class="fas fa-plus fa-2x text-secondary mb-3"></i>
+                        <h6 class="text-secondary">Add Upcoming</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-theaters" class="view-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold m-0">Theater List</h2>
+                <button class="btn-red" data-bs-toggle="modal" data-bs-target="#addTheaterModal"><i
+                        class="fas fa-plus me-2"></i> Add New Theater</button>
+            </div>
+            <div class="dashboard-card">
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th>Theater Name</th>
+                                <th>Location</th>
+                                <th>Total Screens</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for theater in theaters %}
+                            <tr>
+                                <td class="fw-bold">{{ theater.name }}</td>
+                                <td>{{ theater.city }}</td>
+                                <td>{{ theater.screens.count }} Screens</td>
+                                <td>
+                                    {% if theater.is_approved %}
+                                    <span class="badge bg-success">Approved</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'admin_delete_theater' theater.id %}"
+                                        class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Delete this theater?');">Delete</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center">No theaters registered.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-finance" class="view-section">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <div>
+                    <h4 class="text-secondary mb-1">Finance</h4>
+                    <h2 class="fw-bold m-0">Revenue Distribution</h2>
+                </div>
+                <a href="{% url 'admin_download_report' %}" class="btn btn-outline-dark">
+                    <i class="fas fa-download me-2"></i> Download Report
+                </a>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-2">
+                    <div class="dashboard-card finance-card">
+                        <p class="label mb-1">TO THEATER</p>
+                        <div class="value">₹{{ share_theater|intcomma }}</div>
+                        <small class="text-secondary">45% Share</small>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="dashboard-card finance-card" style="border-color: #0d6efd;">
+                        <p class="label mb-1">TO DISTRIBUTOR</p>
+                        <div class="value">₹{{ share_distributor|intcomma }}</div>
+                        <small class="text-secondary">35% Share</small>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="dashboard-card finance-card" style="border-color: #fd7e14;">
+                        <p class="label mb-1">GOVT TAX (GST)</p>
+                        <div class="value">₹{{ share_tax|intcomma }}</div>
+                        <small class="text-secondary">18% Tax</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card finance-card" style="border-color: #6f42c1;">
+                        <p class="label mb-1">PLATFORM (CONVENIENCE)</p>
+                        <div class="value">₹{{ share_platform|intcomma }}</div>
+                        <small class="text-secondary">Booking Fees</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card finance-card bg-dark text-white" style="border-color: #198754;">
+                        <p class="label mb-1 text-white-50">NET PROFIT</p>
+                        <div class="value text-success">+₹{{ net_profit|intcomma }}</div>
+                        <small class="text-white-50">After all deductions</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="dashboard-card">
+                        <h5 class="fw-bold mb-4">Settlement Report (Recent Movies)</h5>
+                        <div class="table-responsive">
+                            <table class="table table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>Movie</th>
+                                        <th>Total Sales</th>
+                                        <th>Distributor Share</th>
+                                        <th>Theater Share</th>
+                                        <th>Settlement Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for report in settlement_report %}
+                                    <tr>
+                                        <td class="fw-bold">{{ report.movie.title }}</td>
+                                        <td>₹{{ report.total_sales|intcomma }}</td>
+                                        <td class="text-danger">-₹{{ report.distributor_share|intcomma }}
+                                        </td>
+                                        <td class="text-success">+₹{{ report.theater_share|intcomma }}</td>
+                                        <td>
+                                            <span
+                                                class="badge {% if report.status == 'Settled' %}bg-success{% elif report.status == 'Processing' %}bg-warning text-dark{% else %}bg-light text-dark border{% endif %}">{{
+                                                report.status }}</span>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center">No sales data available.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="dashboard-card">
+                        <h5 class="fw-bold mb-4">Distribution Chart</h5>
+                        <canvas id="financeChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODALS for Admin Actions -->
+
+    <!-- Add Movie Modal -->
+    <div class="modal fade" id="addMovieModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Movie</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="{% url 'admin_add_movie' %}" method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label>Movie Title</label>
+                            {{ movie_form.title.errors }}
+                            <input type="text" name="title" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Genre</label>
+                            <input type="text" name="genre" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Language</label>
+                            <input type="text" name="language" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Description</label>
+                            <textarea name="description" class="form-control" required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Release Date</label>
+                                <input type="date" name="release_date" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Duration (min)</label>
+                                <input type="number" name="duration_minutes" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label>Poster Image</label>
+                            <input type="file" name="poster_image" class="form-control">
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100">Add Movie</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Upcoming Modal -->
+    <div class="modal fade" id="addUpcomingModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Upcoming Release</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="{% url 'admin_add_upcoming' %}" method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label>Movie Title</label>
+                            <input type="text" name="title" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Date String (e.g. "Dec 25")</label>
+                            <input type="text" name="date" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Poster Image</label>
+                            <input type="file" name="poster_image" class="form-control">
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100">Add Upcoming</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Theater Modal -->
+    <div class="modal fade" id="addTheaterModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Theater</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="{% url 'admin_add_theater' %}" method="POST">
+                        {% csrf_token %}
+                        <!-- Assign to current Admin for now, or selectable -->
+                        <input type="hidden" name="owner" value="{{ request.user.id }}">
+
+                        <div class="mb-3">
+                            <label>Theater Name</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>City</label>
+                            <input type="text" name="city" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Full Address</label>
+                            <textarea name="address" class="form-control" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100">Add Theater</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+        // --- TAB SWITCHING LOGIC ---
+        function switchTab(tabName, element) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById('view-' + tabName).classList.add('active');
+
+            if (element) {
+                document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+                element.classList.add('active');
+            }
+        }
+
+        // --- INITIALIZATION ---
+        document.addEventListener("DOMContentLoaded", () => {
+            // Date
+            document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-US', {
+                weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+            });
+
+            // --- MAIN CHART ---
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [
+                        { label: 'Sales', data: [4500, 5200, 4800, 6100, 9500, 12000, 10500], backgroundColor: '#D81F26', borderRadius: 4 },
+                    ]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } } } }
+            });
+
+            // --- DEMOGRAPHICS CHART ---
+            const ctxDoughnut = document.getElementById('doughnutChart').getContext('2d');
+            new Chart(ctxDoughnut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Youth', 'Adults', 'Seniors'],
+                    datasets: [{ data: [55, 30, 15], backgroundColor: ['#D81F26', '#1a1a1a', '#e0e0e0'], borderWidth: 0 }]
+                },
+                options: { responsive: true, cutout: '75%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } } } }
+            });
+
+            // --- FINANCE DISTRIBUTION CHART ---
+            const ctxFinance = document.getElementById('financeChart').getContext('2d');
+            new Chart(ctxFinance, {
+                type: 'pie',
+                data: {
+                    labels: ['Theater', 'Distributor', 'Tax', 'Platform', 'Profit'],
+                    datasets: [{
+                        data: [45, 35, 18, 5, 15], // Percentages
+                        backgroundColor: ['#D81F26', '#0d6efd', '#fd7e14', '#6f42c1', '#198754'],
+                        borderWidth: 1
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } } } }
+            });
+        });
+    </script>
+</body>
+
+</html>

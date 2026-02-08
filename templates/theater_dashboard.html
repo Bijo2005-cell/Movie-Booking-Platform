@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMAX | Partner Portal</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=Poppins:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        :root {
+            --primary-red: #D81F26;
+            --hover-red: #b9151b;
+            --dark-text: #2b2b2b;
+            --light-text: #888888;
+            --bg-light: #f4f5f7;
+            --sidebar-width: 260px;
+            --card-radius: 16px;
+            --shadow-soft: 0 10px 40px rgba(0, 0, 0, 0.04);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--dark-text);
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        .brand-font {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: #ffffff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 30px;
+            z-index: 1000;
+            box-shadow: 5px 0 30px rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            font-size: 1.8rem;
+            color: var(--primary-red);
+            font-weight: 700;
+            margin-bottom: 40px;
+            text-decoration: none;
+            display: block;
+        }
+
+        .nav-link {
+            color: var(--dark-text);
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(216, 31, 38, 0.08);
+            color: var(--primary-red);
+        }
+
+        .nav-link i {
+            width: 25px;
+            margin-right: 10px;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 40px;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: var(--card-radius);
+            padding: 25px;
+            border: none;
+            box-shadow: var(--shadow-soft);
+            height: 100%;
+            transition: transform 0.3s;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* --- STATS --- */
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .bg-red-light {
+            background: rgba(216, 31, 38, 0.1);
+            color: var(--primary-red);
+        }
+
+        .bg-blue-light {
+            background: rgba(13, 110, 253, 0.1);
+            color: #0d6efd;
+        }
+
+        .bg-green-light {
+            background: rgba(25, 135, 84, 0.1);
+            color: #198754;
+        }
+
+        /* --- SCREEN VISUALIZER --- */
+        .screen-box {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .screen-box.active {
+            border-color: #198754;
+            background: #f0fff4;
+        }
+
+        .screen-box.cleaning {
+            border-color: #ffc107;
+            background: #fff9e6;
+        }
+
+        .screen-status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        /* --- MAP --- */
+        #map {
+            height: 250px;
+            width: 100%;
+            border-radius: 12px;
+        }
+
+        /* --- BUTTONS --- */
+        .btn-red {
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-red:hover {
+            background: var(--hover-red);
+            color: white;
+        }
+
+        /* --- TIMELINE --- */
+        .show-timeline {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .show-slot {
+            min-width: 120px;
+            background: #f8f9fa;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .show-slot:hover {
+            border-color: var(--primary-red);
+        }
+
+        /* --- TABLE --- */
+        .table-custom th {
+            font-size: 0.85rem;
+            color: #888;
+            text-transform: uppercase;
+            border-bottom: 2px solid #eee;
+        }
+
+        .table-custom td {
+            vertical-align: middle;
+            padding: 15px 10px;
+        }
+
+        .poster-thumb {
+            width: 40px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        /* --- SEAT PREVIEW --- */
+        .mini-seat-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 3px;
+            opacity: 0.6;
+            margin-top: 15px;
+        }
+
+        .mini-seat {
+            height: 6px;
+            background: #ddd;
+            border-radius: 1px;
+        }
+
+        .mini-seat.sold {
+            background: var(--primary-red);
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="sidebar">
+        <a href="#" class="sidebar-brand"><i class="fas fa-video me-2"></i>PARTNER PORTAL</a>
+
+        <div class="nav flex-column">
+            <a class="nav-link active" onclick="switchTab('dashboard', this)"><i class="fas fa-th-large"></i>
+                Overview</a>
+            <a class="nav-link" onclick="switchTab('shows', this)"><i class="fas fa-calendar-alt"></i> Show
+                Schedules</a>
+            <a class="nav-link" onclick="switchTab('movies', this)"><i class="fas fa-film"></i> Manage Movies</a>
+            <a class="nav-link" onclick="switchTab('screens', this)"><i class="fas fa-couch"></i> Screen Layouts</a>
+            <a class="nav-link" onclick="switchTab('finance', this)"><i class="fas fa-chart-line"></i> Earnings</a>
+            <a class="nav-link" onclick="switchTab('location', this)"><i class="fas fa-map-marker-alt"></i> Location
+                Info</a>
+        </div>
+
+        <div class="mt-auto">
+            <div class="p-3 bg-light rounded-3 mb-3">
+                <small class="text-secondary fw-bold d-block mb-2">THEATER STATUS</small>
+                <div class="d-flex align-items-center">
+                    <div id="statusDot" class="spinner-grow text-success spinner-grow-sm me-2" role="status"></div>
+                    <select class="form-select form-select-sm border-0 bg-transparent fw-bold p-0 shadow-none"
+                        id="theaterStatus" onchange="updateTheaterStatus()" style="width: auto; cursor: pointer;">
+                        <option value="open" class="text-success">Open for Booking</option>
+                        <option value="closed" class="text-danger">Temporarily Closed</option>
+                        <option value="maintenance" class="text-warning">Maintenance Mode</option>
+                    </select>
+                </div>
+            </div>
+            <a href="/" class="nav-link text-danger"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+
+        <div id="view-dashboard" class="view-section active">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <div>
+                    <h2 class="fw-bold m-0">Cinemax Downtown</h2>
+                    <p class="text-secondary mb-0">Owner Dashboard • <span id="currentDate"></span></p>
+                </div>
+                <button class="btn-red" data-bs-toggle="modal" data-bs-target="#addShowModal">
+                    <i class="fas fa-plus me-2"></i> Add Show
+                </button>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-3">
+                    <div class="dashboard-card">
+                        <div class="stat-icon bg-red-light"><i class="fas fa-ticket-alt"></i></div>
+                        <h3 class="fw-bold mb-0">{{ tickets_sold_today }}</h3>
+                        <small class="text-secondary">Tickets Sold Today</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card">
+                        <div class="stat-icon bg-green-light"><i class="fas fa-wallet"></i></div>
+                        <h3 class="fw-bold mb-0">₹{{ revenue_today }}</h3>
+                        <small class="text-secondary">Today's Revenue</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card">
+                        <div class="stat-icon bg-blue-light"><i class="fas fa-popcorn"></i></div>
+                        <h3 class="fw-bold mb-0">₹{{ concession_sales }}</h3>
+                        <small class="text-secondary">Concession Sales</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card">
+                        <div class="stat-icon bg-light text-dark"><i class="fas fa-percent"></i></div>
+                        <h3 class="fw-bold mb-0">{{ occupancy_rate }}%</h3>
+                        <small class="text-secondary">Occupancy Rate</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="dashboard-card">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="fw-bold">Weekly Performance</h5>
+                            <select class="form-select form-select-sm w-auto">
+                                <option>Revenue</option>
+                                <option>Admissions</option>
+                            </select>
+                        </div>
+                        <canvas id="ownerChart" height="150"></canvas>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="dashboard-card bg-dark text-white">
+                        <h5 class="fw-bold mb-4">Live Screen Status</h5>
+
+                        <div class="screen-box active mb-3 text-dark">
+                            <span class="screen-status-badge bg-success text-white">PLAYING</span>
+                            <h6 class="fw-bold mb-1">Screen 1 (IMAX)</h6>
+                            <small>Dune: Part Two</small>
+                            <div class="progress mt-2" style="height: 4px;">
+                                <div class="progress-bar bg-success" style="width: 45%"></div>
+                            </div>
+                            <small class="d-block mt-1 text-muted">Ends in 45 mins</small>
+                        </div>
+
+                        <div class="screen-box cleaning text-dark">
+                            <span class="screen-status-badge bg-warning text-dark">CLEANING</span>
+                            <h6 class="fw-bold mb-1">Screen 2 (Dolby)</h6>
+                            <small>Next: Kung Fu Panda 4 (2:00 PM)</small>
+                        </div>
+
+                        <button class="btn btn-outline-light btn-sm w-100 mt-3">View All Screens</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-movies" class="view-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold m-0">Manage Movies</h2>
+                <button class="btn-red" data-bs-toggle="modal" data-bs-target="#addMovieModal"><i
+                        class="fas fa-plus me-2"></i> Add Movie</button>
+            </div>
+            <div class="dashboard-card">
+                <table class="table table-custom table-hover">
+                    <thead>
+                        <tr>
+                            <th>Poster</th>
+                            <th>Title</th>
+                            <th>Language</th>
+                            <th>Description</th>
+                            <th>Release Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for movie in all_movies %}
+                        <tr>
+                            <td><img src="{{ movie.img }}" class="poster-thumb"></td>
+                            <td class="fw-bold">{{ movie.title }}</td>
+                            <td>{{ movie.language }}</td>
+                            <td>{{ movie.description|truncatechars:30 }}</td>
+                            <td>{{ movie.release_date }}</td>
+                            <td><a href="{% url 'delete_movie' movie.id %}" class="btn btn-sm btn-outline-danger"><i
+                                        class="fas fa-trash"></i></a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="view-screens" class="view-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold m-0">Screen Layouts</h2>
+                <button class="btn-red" data-bs-toggle="modal" data-bs-target="#addScreenModal"><i
+                        class="fas fa-plus me-2"></i> New Screen</button>
+            </div>
+            <div class="row g-4">
+                {% for screen in my_screens %}
+                <div class="col-md-6">
+                    <div class="dashboard-card">
+                        <div class="d-flex justify-content-between mb-3">
+                            <h5 class="fw-bold">{{ screen.name }}</h5>
+                            <span class="badge bg-light text-dark border">{{ screen.total_seats }} Seats</span>
+                        </div>
+                        <div class="p-3 bg-light rounded text-center">
+                            <small class="text-muted d-block mb-2">SEAT MAP PREVIEW</small>
+                            <div style="height:4px; width:60%; background:#ccc; margin:0 auto 10px;"></div>
+                            <div class="mini-seat-grid" style="grid-template-columns: repeat(10, 1fr);">
+                                <!-- Simplified dot display -->
+                                {% if forloop.first %}
+                                <script>
+                                    // Hack to just show some dots
+                                    for (let i = 0; i < 40; i++) document.write(`<div class="mini-seat"></div>`);
+                                </script>
+                                {% else %}
+                                <script>
+                                    for (let i = 0; i < 40; i++) document.write(`<div class="mini-seat"></div>`);
+                                </script>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row g-2 mt-3">
+                            <div class="col-6"><button class="btn btn-sm btn-outline-dark w-100">Edit Layout</button>
+                            </div>
+                            <div class="col-6"><a href="{% url 'delete_screen' screen.id %}"
+                                    class="btn btn-sm btn-outline-danger w-100">Disable</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No screens added yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div id="view-finance" class="view-section">
+            <h2 class="fw-bold mb-4">Earnings & Settlements</h2>
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="dashboard-card border-start border-4 border-danger">
+                        <small class="text-secondary fw-bold">GROSS REVENUE</small>
+                        <h3 class="fw-bold mt-2">₹{{ total_revenue }}</h3>
+                        <span class="text-success small"><i class="fas fa-arrow-up"></i> 12% this month</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="dashboard-card border-start border-4 border-success">
+                        <small class="text-secondary fw-bold">NET PROFIT (After Tax)</small>
+                        <h3 class="fw-bold mt-2">₹{{ total_revenue }}</h3> <!-- Simplified net profit for now -->
+                        <span class="text-muted small">Tax Deducted: 18%</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="dashboard-card border-start border-4 border-primary">
+                        <small class="text-secondary fw-bold">PENDING SETTLEMENT</small>
+                        <h3 class="fw-bold mt-2">₹4,500</h3>
+                        <button class="btn btn-sm btn-primary mt-1">Request Payout</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <h5 class="fw-bold mb-3">Recent Transactions</h5>
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Source</th>
+                            <th>Movie</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                        <tr>
+                            <td>{{ booking.booked_at|date:"M d, Y" }}</td>
+                            <td>Online Booking</td>
+                            <td>{{ booking.show.movie.title }}</td>
+                            <td class="fw-bold text-success">+₹{{ booking.total_amount }}</td>
+                            <td><span class="badge bg-success">{{ booking.status }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">No recent bookings found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="view-location" class="view-section">
+            <h2 class="fw-bold mb-4">Theater Location</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="dashboard-card">
+                        <form>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">THEATER NAME</label>
+                                <input type="text" class="form-control" value="Cinemax Downtown">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">ADDRESS LINE 1</label>
+                                <input type="text" class="form-control" value="123 Cinema Street">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">CITY</label>
+                                <input type="text" class="form-control" value="Los Angeles">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">CONTACT PHONE</label>
+                                <input type="text" class="form-control" value="+1 234 567 890">
+                            </div>
+                            <button class="btn-red w-100">Update Details</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="dashboard-card p-0 overflow-hidden">
+                        <div id="map"></div>
+                        <div class="p-3">
+                            <h6 class="fw-bold">Geotagging</h6>
+                            <p class="small text-secondary mb-0">Drag the pin to update your theater's precise location
+                                on the booking map.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-shows" class="view-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold m-0">Show Schedules</h2>
+                <button class="btn-red" data-bs-toggle="modal" data-bs-target="#addShowModal">
+                    <i class="fas fa-plus me-2"></i> Add New Show
+                </button>
+            </div>
+
+            <div class="dashboard-card">
+                {% regroup my_shows by screen as screen_list %}
+
+                {% for screen_group in screen_list %}
+                <h5 class="fw-bold mb-3">{{ screen_group.grouper.name }}</h5>
+                <div class="show-timeline">
+                    {% for show in screen_group.list %}
+                    <div class="show-slot">
+                        <span class="d-block fw-bold">{{ show.show_time|time:"h:i A" }}</span>
+                        <small class="text-secondary">{{ show.movie.title }}</small>
+                        <a href="{% url 'delete_show' show.id %}" class="text-danger ms-2"><i
+                                class="fas fa-times"></i></a>
+                    </div>
+                    {% endfor %}
+                    <div class="show-slot d-flex align-items-center justify-content-center text-secondary">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                </div>
+                <hr class="my-4">
+                {% empty %}
+                <p>No shows scheduled.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ADD SHOW MODAL -->
+    <div class="modal fade" id="addShowModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Schedule New Show</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="post" action="{% url 'add_show' %}">
+                        {% csrf_token %}
+                        <!-- Manual rendering or as_p -->
+                        {{ show_form.as_p }}
+                        <button type="submit" class="btn-red w-100 mt-3">Publish Show</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD MOVIE MODAL -->
+    <div class="modal fade" id="addMovieModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Add New Movie</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="post" action="{% url 'add_movie' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ movie_form.as_p }}
+                        <button type="submit" class="btn-red w-100 mt-3">Add Movie</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD SCREEN MODAL -->
+    <div class="modal fade" id="addScreenModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Add New Screen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="post" action="{% url 'add_screen' %}">
+                        {% csrf_token %}
+                        {{ screen_form.as_p }}
+                        <button type="submit" class="btn-red w-100 mt-3">Create Screen</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // 1. Tab Switching
+        function switchTab(tabName, element) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById('view-' + tabName);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+            if (element) element.classList.add('active');
+
+            // Force map resize if map tab is opened
+            if (tabName === 'location') {
+                setTimeout(() => map.invalidateSize(), 300);
+            }
+        }
+
+        // 2. Date
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-US', {
+            weekday: 'long', month: 'long', day: 'numeric'
+        });
+
+        // 3. Leaflet Map
+        const map = L.map('map').setView([10.8505, 76.2711], 13); // Example coords (Kerala)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+        L.marker([10.8505, 76.2711], { draggable: true }).addTo(map)
+            .bindPopup('Cinemax Downtown<br>Drag to adjust').openPopup();
+
+        // 4. Chart.js (Revenue)
+        const ctx = document.getElementById('ownerChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Revenue ($)',
+                    data: [1500, 2200, 1800, 3100, 5200, 8500, 6400],
+                    borderColor: '#D81F26',
+                    backgroundColor: 'rgba(216, 31, 38, 0.05)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { x: { grid: { display: false } } }
+            }
+        });
+
+        // 5. Update Theater Status Colors
+        function updateTheaterStatus() {
+            const select = document.getElementById('theaterStatus');
+            const dot = document.getElementById('statusDot');
+            const val = select.value;
+
+            // Reset classes
+            dot.className = 'spinner-grow spinner-grow-sm me-2';
+            select.className = 'form-select form-select-sm border-0 bg-transparent fw-bold p-0 shadow-none';
+
+            if (val === 'open') {
+                dot.classList.add('text-success');
+                select.classList.add('text-success');
+            } else if (val === 'closed') {
+                dot.classList.add('text-danger');
+                select.classList.add('text-danger');
+            } else {
+                dot.classList.add('text-warning');
+                select.classList.add('text-warning');
+            }
+        }
+    </script>
+</body>
+
+</html>

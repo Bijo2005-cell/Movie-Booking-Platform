@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMAX | My Bookings</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Kanit:ital,wght@0,400;0,800;1,800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --red: #D81F26;
+            --red-hover: #b9151b;
+            --white: #ffffff;
+            --text-dark: #1a1a1a;
+            --text-gray: #6c757d;
+            --bg-light: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            padding-top: 80px;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .brand-font {
+            font-family: 'Kanit', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            padding: 20px 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-brand {
+            color: var(--red) !important;
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .nav-link {
+            color: var(--text-dark) !important;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin: 0 10px;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            color: var(--red) !important;
+        }
+
+        .btn-nav-login {
+            background: var(--red);
+            /* Active page style */
+            color: var(--white);
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+
+        /* --- TICKET CARD STYLES --- */
+        .ticket-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            margin-bottom: 30px;
+            display: flex;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .ticket-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Left: Poster */
+        .ticket-poster {
+            width: 180px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        /* Middle: Details */
+        .ticket-details {
+            padding: 25px;
+            flex-grow: 1;
+            border-right: 2px dashed #eee;
+            position: relative;
+        }
+
+        /* Visual "Cut" circles for ticket effect */
+        .ticket-details::before,
+        .ticket-details::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            width: 20px;
+            height: 20px;
+            background: var(--bg-light);
+            border-radius: 50%;
+        }
+
+        .ticket-details::before {
+            top: -10px;
+        }
+
+        .ticket-details::after {
+            bottom: -10px;
+        }
+
+        .movie-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .movie-format {
+            color: var(--red);
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+        }
+
+        /* Right: Financials & Action */
+        .ticket-actions {
+            width: 300px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #fafafa;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .total-price {
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--text-dark);
+        }
+
+        .qr-placeholder {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .status-confirmed {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .btn-cancel {
+            border: 1px solid #dc3545;
+            color: #dc3545;
+            background: white;
+            padding: 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            width: 100%;
+            transition: 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-cancel:disabled {
+            border-color: #ccc;
+            color: #999;
+            background: #f0f0f0;
+            cursor: not-allowed;
+        }
+
+        .refund-policy-text {
+            font-size: 0.7rem;
+            color: #888;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 991px) {
+            .ticket-card {
+                flex-direction: column;
+            }
+
+            .ticket-poster {
+                width: 100%;
+                height: 200px;
+            }
+
+            .ticket-details {
+                border-right: none;
+                border-bottom: 2px dashed #eee;
+            }
+
+            .ticket-details::before {
+                display: none;
+            }
+
+            .ticket-details::after {
+                display: none;
+            }
+
+            .ticket-actions {
+                width: 100%;
+            }
+        }
+
+        footer {
+            background: #1a1a1a;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}"><i class="fas fa-film me-2"></i>CINEMAX</a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'now_showing' %}">NOW SHOWING</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">UPCOMING</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">OFFER</a></li>
+                    <li class="nav-item ms-3">
+                        <a href="#" class="btn-nav-login">MY BOOKINGS</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="min-height: 80vh;">
+        <div class="py-5">
+            <h2 class="brand-font fw-bold mb-4">Your Tickets</h2>
+
+            {% if bookings %}
+            {% for booking in bookings %}
+            <div class="ticket-card" id="booking-{{ booking.id }}">
+                <!-- Show Poster if available, else placeholder -->
+                <img src="{{ booking.show.movie.img }}"
+                    onerror="this.src='https://via.placeholder.com/200x300?text=No+Poster'" class="ticket-poster"
+                    alt="{{ booking.show.movie.title }}">
+
+                <div class="ticket-details">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="movie-format">2D</div>
+                            <h3 class="movie-title">{{ booking.show.movie.title }}</h3>
+                            <div class="text-secondary small mb-2">Booking ID: <span class="fw-bold text-dark">#CMX-{{
+                                    booking.id }}</span></div>
+                        </div>
+                        {% if booking.status == 'CANCELLED' %}
+                        <span class="status-badge status-cancelled">CANCELLED</span>
+                        {% else %}
+                        <span class="status-badge status-confirmed">CONFIRMED</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="info-grid">
+                        <div>
+                            <div class="info-label">Theater & Screen</div>
+                            <div class="info-value">{{ booking.show.screen.theater.name }} <span
+                                    class="text-secondary fw-normal">| {{ booking.show.screen.name }}</span></div>
+                        </div>
+                        <div>
+                            <div class="info-label">Date & Time</div>
+                            <div class="info-value">{{ booking.show.show_time|date:"M d, Y" }} <span
+                                    class="text-secondary fw-normal">| {{ booking.show.show_time|time:"h:i A" }}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="info-label">Seats</div>
+                            <div class="info-value">
+                                {% for seat in booking.seats.all %}
+                                {{ seat.row }}{{ seat.number }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                                <span class="badge bg-secondary ms-1">{{ booking.seats.count }} Tickets</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="info-label">Payment Status</div>
+                            <div class="info-value text-success">Paid</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ticket-actions">
+                    <div>
+                        <h6 class="fw-bold small mb-3">PAYMENT SUMMARY</h6>
+                        <div class="total-price">
+                            <span>TOTAL PAID</span>
+                            <span>₹{{ booking.total_amount }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="text-center mb-3 opacity-50">
+                            <i class="fas fa-qrcode fa-3x"></i>
+                        </div>
+
+                        {% if booking.status == 'BOOKED' %}
+                        <a href="{% url 'cancel_booking' booking.id %}"
+                            class="btn-cancel text-decoration-none text-center d-block"
+                            onclick="return confirm('Are you sure you want to cancel? Refund will be initiated.')">
+                            Cancel Booking
+                        </a>
+                        <div class="refund-policy-text">
+                            <i class="fas fa-info-circle me-1"></i> Refund available up to 4 hours before show.
+                        </div>
+                        {% else %}
+                        <button class="btn-cancel" disabled>Cancelled</button>
+                        <div class="refund-policy-text text-danger">Booking has been cancelled.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="text-center py-5">
+                <h4 class="text-muted">No bookings found.</h4>
+                <a href="{% url 'now_showing' %}" class="btn btn-danger mt-3">Book Now</a>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <div class="modal fade" id="refundModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="mb-3">
+                    <i class="fas fa-check-circle text-success fa-4x"></i>
+                </div>
+                <h4 class="fw-bold">Booking Cancelled</h4>
+                <p class="text-secondary">Your ticket has been successfully cancelled.</p>
+                <div class="alert alert-success d-inline-block px-4 py-2 fw-bold">
+                    Full Refund of <span id="refundAmount"></span> initiated.
+                </div>
+                <p class="small text-muted mt-2">Amount will be credited to original source within 3-5 days.</p>
+                <button class="btn btn-dark w-100 mt-3" data-bs-dismiss="modal">Okay</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-5 mt-5">
+        <div class="container text-center">
+            <p class="text-secondary small mb-0">&copy; 2024 Cinemax Inc. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function cancelBooking(id, amount) {
+            if (confirm("Are you sure you want to cancel? You will receive a 100% refund.")) {
+                // 1. Update UI to show Cancelled state
+                const btn = document.getElementById(`btn-cancel-${id}`);
+                const statusBadge = document.getElementById(`status-${id}`);
+                const policyText = document.getElementById(`policy-1024`);
+
+                btn.disabled = true;
+                btn.innerHTML = "Booking Cancelled";
+
+                statusBadge.className = "status-badge status-cancelled";
+                statusBadge.innerText = "CANCELLED";
+
+                policyText.innerHTML = `<span class="text-success fw-bold">Refund of ₹${amount} Initiated</span>`;
+
+                // 2. Show Success Modal
+                document.getElementById('refundAmount').innerText = '₹' + amount;
+                const refundModal = new bootstrap.Modal(document.getElementById('refundModal'));
+                refundModal.show();
+
+                // 3. In real app, call Backend API here
+            }
+        }
+    </script>
+</body>
+
+</html>

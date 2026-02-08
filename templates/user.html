@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMAX | Premium Booking</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Kanit:ital,wght@0,400;0,800;1,800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --red: #D81F26;
+            /* Professional Deep Red */
+            --red-hover: #b9151b;
+            --white: #ffffff;
+            --off-white: #F8F9FA;
+            --text-dark: #1a1a1a;
+            --text-gray: #6c757d;
+            --shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            --glass: rgba(255, 255, 255, 0.85);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--white);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .btn-custom,
+        .navbar-brand {
+            font-family: 'Kanit', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* --- PRELOADER --- */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: var(--white);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .loader-logo {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--red);
+            letter-spacing: 2px;
+            overflow: hidden;
+        }
+
+        .loader-line {
+            width: 0%;
+            height: 4px;
+            background: var(--red);
+            margin-top: 20px;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            padding: 20px 0;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-brand {
+            color: var(--red) !important;
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .nav-link {
+            color: var(--text-dark) !important;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin: 0 10px;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            color: var(--red) !important;
+        }
+
+        .btn-nav-login {
+            background: var(--text-dark);
+            color: var(--white);
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .btn-nav-login:hover {
+            background: var(--red);
+            color: var(--white);
+        }
+
+        /* --- HERO SLIDER --- */
+        .hero-section {
+            height: 90vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .swiper {
+            width: 100%;
+            height: 100%;
+        }
+
+        .swiper-slide {
+            position: relative;
+        }
+
+        .slide-bg {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: transform 6s ease;
+        }
+
+        .swiper-slide-active .slide-bg {
+            transform: scale(1.1);
+        }
+
+        .overlay-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.9) 30%, rgba(255, 255, 255, 0) 100%);
+        }
+
+        .hero-content {
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            transform: translateY(-50%);
+            z-index: 10;
+            max-width: 600px;
+        }
+
+        .hero-tag {
+            background: var(--red);
+            color: var(--white);
+            padding: 5px 15px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-size: 4.5rem;
+            line-height: 0.95;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+        }
+
+        .btn-primary-red {
+            background: var(--red);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 5px;
+            border: none;
+            font-weight: 800;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 20px rgba(216, 31, 38, 0.3);
+            transition: 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary-red:hover {
+            transform: translateY(-5px);
+            background: var(--red-hover);
+            box-shadow: 0 15px 30px rgba(216, 31, 38, 0.4);
+            color: white;
+        }
+
+        .btn-outline-dark {
+            border: 2px solid var(--text-dark);
+            padding: 13px 30px;
+            border-radius: 5px;
+            font-weight: 800;
+            margin-left: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-outline-dark:hover {
+            background: var(--text-dark);
+            color: white;
+        }
+
+        /* --- BOOKING BAR --- */
+        .booking-bar {
+            background: var(--white);
+            margin-top: -50px;
+            position: relative;
+            z-index: 20;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--red);
+        }
+
+        .form-select-custom {
+            border: 2px solid #eee;
+            padding: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .form-select-custom:focus {
+            border-color: var(--red);
+            box-shadow: none;
+        }
+
+        /* --- MOVIE CARDS --- */
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 50px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 10px;
+            height: 40px;
+            background: var(--red);
+            margin-right: 15px;
+        }
+
+        .movie-card {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .poster {
+            width: 100%;
+            height: 420px;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .movie-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .movie-genre {
+            color: var(--red);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .btn-card-action {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--red);
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .movie-card:hover .btn-card-action {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* --- COMING SOON SECTION --- */
+        .scrolling-wrapper {
+            display: flex;
+            overflow-x: auto;
+            gap: 20px;
+            padding-bottom: 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .scrolling-wrapper::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .scrolling-wrapper::-webkit-scrollbar-thumb {
+            background: var(--red);
+            border-radius: 4px;
+        }
+
+        .coming-soon-card {
+            flex: 0 0 auto;
+            width: 200px;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .coming-soon-card:hover {
+            transform: scale(1.05);
+        }
+
+        .coming-soon-img {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .date-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--white);
+            color: var(--red);
+            padding: 5px 10px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            border-radius: 4px;
+        }
+
+        /* --- EXPERIENCES & OFFERS STYLES --- */
+        .experience-card {
+            text-align: center;
+            padding: 40px 20px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .experience-card:hover {
+            box-shadow: var(--shadow);
+            border-color: var(--red);
+        }
+
+        .exp-icon {
+            font-size: 3rem;
+            color: var(--red);
+            margin-bottom: 20px;
+        }
+
+        .offer-card {
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .offer-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .coupon-code {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border: 1px dashed white;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 1.2rem;
+        }
+
+        /* --- MEMBERSHIP BANNER --- */
+        .membership-section {
+            background: var(--red);
+            color: var(--white);
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pattern-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.5;
+        }
+
+        /* --- SEAT SELECTION MODAL --- */
+        .screen {
+            height: 15px;
+            width: 100%;
+            background: #ccc;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transform: perspective(400px) rotateX(-10deg);
+            margin-bottom: 30px;
+            border-radius: 50%;
+        }
+
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .seat {
+            height: 30px;
+            width: 30px;
+            background: #e0e0e0;
+            border-radius: 5px 5px 10px 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .seat:hover {
+            background: #bbb;
+        }
+
+        .seat.selected {
+            background: var(--red);
+            color: white;
+            border: none;
+        }
+
+        .seat.occupied {
+            background: #444;
+            cursor: not-allowed;
+        }
+
+        .price-tag {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--red);
+        }
+
+        .bg-custom-red {
+            background: #D81F26;
+        }
+
+        .bg-custom-black {
+            background: #1a1a1a;
+        }
+
+        /* End Custom CSS */
+    </style>
+</head>
+
+<body>
+
+    <div id="preloader">
+        <div class="loader-logo">CINEMAX</div>
+        <div class="loader-line"></div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-film me-2"></i>CINEMAX</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'now_showing' %}">NOW SHOWING</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'upcoming' %}">UPCOMING</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#experiences">EXPERIENCES</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#offers">OFFER</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{%url 'my_bookings' %}">MY BOOKINGS</a></li>
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-section">
+        <div class="swiper mySwiper">
+            <div class="swiper-wrapper">
+                {% for slide in hero_slides %}
+                <div class="swiper-slide">
+                    <div class="slide-bg" style="background-image: url('{{ slide.image }}');"></div>
+                    <div class="overlay-gradient"></div>
+                    <div class="container h-100 position-relative">
+                        <div class="hero-content">
+                            <span class="hero-tag animate-text">{{ slide.category }}</span>
+                            <h1 class="hero-title animate-text">{{ slide.title }}</h1>
+                            <div class="d-flex align-items-center gap-3 mt-4 animate-text">
+                                <span class="fw-bold"><i class="fas fa-star text-warning"></i> {{ slide.rating
+                                    }}/10</span>
+                                <span class="text-secondary">|</span>
+                                <span class="fw-bold">2h 45m</span>
+                            </div>
+                            <div class="mt-5 animate-btn">
+                                <a href="#" class="btn-primary-red">GET TICKETS</a>
+                                <button class="btn btn-outline-dark" data-bs-toggle="modal"
+                                    data-bs-target="#videoModal">
+                                    <i class="fas fa-play me-2"></i> TRAILER
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="swiper-pagination"></div>
+        </div>
+    </section>
+
+    <div class="container position-relative">
+        <div class="container position-relative">
+            <form action="{% url 'now_showing' %}" method="get" class="booking-bar">
+                <!-- Wrapped in a form to potentially allow submission/filtering -->
+                <div class="row align-items-end g-3">
+                    <div class="col-md-3">
+                        <label class="small text-secondary fw-bold mb-2">PICK MOVIE</label>
+                        <select class="form-select form-select-custom" name="movie">
+                            <option selected disabled>Select Movie</option>
+                            {% for movie in movies %}
+                            <option value="{{ movie.id }}">{{ movie.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="small text-secondary fw-bold mb-2">PICK DATE</label>
+                        <input type="date" class="form-control form-select-custom" name="date">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="small text-secondary fw-bold mb-2">CINEMA</label>
+                        <select class="form-select form-select-custom" name="theater">
+                            <option selected disabled>Select Theater</option>
+                            {% for theater in theaters %}
+                            <option value="{{ theater.id }}">{{ theater.name }} - {{ theater.city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn-primary-red w-100 py-3" style="border-radius: 5px;">FIND
+                            SEATS</button>
+                        <!-- Redirects to Now Showing for now as granular filter logic is next step -->
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <section class="container py-5 mt-5">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <h2 class="section-title">NOW SHOWING</h2>
+
+        </div>
+
+        <div class="row g-4">
+            {% for movie in movies %}
+            <div class="col-md-3 col-sm-6">
+                <!-- Added Link to Detail Page -->
+                <a href="{% url 'movie_detail' movie.id %}" class="text-decoration-none text-dark">
+                    <div class="movie-card" data-tilt data-tilt-max="10" data-tilt-speed="400">
+                        <div class="position-relative">
+                            <img src="{% if movie.poster_image %}{{ movie.poster_image.url }}{% else %}{{ movie.img }}{% endif %}"
+                                class="poster" alt="{{ movie.title }}"
+                                onerror="this.src='https://via.placeholder.com/300x450?text=No+Image'">
+                            <span class="btn-card-action"><i class="fas fa-ticket-alt"></i></span>
+                        </div>
+                        <div class="card-body">
+                            <div class="movie-genre">{{ movie.genre }}</div>
+                            <h5 class="movie-title">{{ movie.title }}</h5>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center text-muted">
+                <h4>No movies currently showing.</h4>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="container py-5">
+        <div class="d-flex align-items-center mb-4">
+            <h3 class="section-title mb-0" style="font-size: 1.8rem;">COMING SOON</h3>
+            <div class="ms-auto"><a href="#" class="text-secondary text-decoration-none fw-bold small">VIEW CALENDAR</a>
+            </div>
+        </div>
+
+        <div class="scrolling-wrapper">
+            {% for movie in coming_soon %}
+            <div class="coming-soon-card">
+                <span class="date-badge">{{ movie.date }}</span>
+                <img src="{{ movie.img }}" class="coming-soon-img" alt="{{ movie.title }}">
+                <h6 class="mt-3 fw-bold">{{ movie.title }}</h6>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="experiences" class="container py-5">
+        <h2 class="section-title">PREMIUM EXPERIENCES</h2>
+        <div class="row g-4">
+            {% for exp in experiences %}
+            <div class="col-md-4">
+                <div class="experience-card">
+                    <i class="fas {{ exp.icon }} exp-icon"></i>
+                    <h4 class="fw-bold">{{ exp.title }}</h4>
+                    <p class="text-secondary">{{ exp.desc }}</p>
+                    <a href="#" class="btn btn-outline-dark btn-sm mt-3">LEARN MORE</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="offers" class="container py-5 bg-light rounded-3">
+        <h2 class="section-title">EXCLUSIVE OFFERS</h2>
+        <div class="row g-4">
+            {% for offer in offers %}
+            <div class="col-md-6">
+                <div class="offer-card {{ offer.bg_class }}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="fw-bold mb-1">{{ offer.title }}</h3>
+                            <p class="mb-3" style="opacity: 0.9;">{{ offer.desc }}</p>
+                            <span class="coupon-code">{{ offer.code }}</span>
+                        </div>
+                        <i class="fas fa-tag fa-3x" style="opacity: 0.2;"></i>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="membership-section mt-5">
+        <div class="pattern-overlay"></div>
+        <div class="container position-relative z-2 text-center">
+            <h2 class="display-5 fw-bold mb-3" style="font-family: 'Kanit';">JOIN THE <span
+                    class="bg-white text-danger px-2">CINEMAX</span></h2>
+            <p class="lead mb-4" style="opacity: 0.9;">Unlimited movies, free upgrades, and priority booking.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <input type="email" class="form-control w-auto" placeholder="Enter email address"
+                    style="border-radius: 0; min-width: 300px;">
+                <button class="btn btn-dark fw-bold px-4" style="border-radius: 0;">JOIN NOW</button>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-dark text-white py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h4 class="fw-bold text-danger">CINEMAX</h4>
+                    <p class="text-secondary small mt-3">Experience movies like never before. The largest screen in the
+                        city with Dolby Atmos sound.</p>
+                </div>
+                <div class="col-md-2 col-6">
+                    <h6 class="fw-bold mb-3">MOVIES</h6>
+                    <ul class="list-unstyled text-secondary small">
+                        <li class="mb-2">Now Showing</li>
+                        <li class="mb-2">Coming Soon</li>
+                        <li class="mb-2">IMAX</li>
+                    </ul>
+                </div>
+                <div class="col-md-2 col-6">
+                    <h6 class="fw-bold mb-3">SUPPORT</h6>
+                    <ul class="list-unstyled text-secondary small">
+                        <li class="mb-2">Help Center</li>
+                        <li class="mb-2">Privacy Policy</li>
+                        <li class="mb-2">Contact Us</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="fw-bold mb-3">FOLLOW US</h6>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-white"><i class="fab fa-facebook fa-lg"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-instagram fa-lg"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-twitter fa-lg"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-secondary my-4">
+            <p class="text-center text-secondary small mb-0">&copy; 2024 Cinemax Inc. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="modal fade" id="videoModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-black">
+                <div class="modal-body p-0">
+                    <div class="ratio ratio-16x9">
+                        <iframe src="https://www.youtube.com/embed/shW9i6k8cB0" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="seatModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Select Seats</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <small class="text-secondary d-block mb-2">SCREEN</small>
+                    <div class="screen mx-auto"></div>
+
+                    <div class="seat-grid mb-4" id="seatGrid">
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded">
+                        <div class="text-start">
+                            <small class="text-muted">Total Price</small>
+                            <div class="price-tag">$<span id="totalPrice">0</span></div>
+                        </div>
+                        <button class="btn btn-danger px-4 py-2 fw-bold" onclick="alert('Proceeding to Payment!')">BOOK
+                            NOW</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
+
+    <script>
+        // 1. Preloader Logic
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+            tl.to(".loader-line", { width: "100%", duration: 0.8 })
+                .to("#preloader", { y: "-100%", duration: 1, ease: "power4.inOut" })
+                .from(".navbar", { y: -100, opacity: 0, duration: 0.8 }, "-=0.5");
+        });
+
+        // 2. Swiper Initialization
+        const swiper = new Swiper(".mySwiper", {
+            effect: "fade",
+            loop: true,
+            autoplay: { delay: 6000, disableOnInteraction: false },
+            pagination: { el: ".swiper-pagination", clickable: true },
+            on: {
+                slideChangeTransitionStart: function () {
+                    gsap.set(".animate-text", { y: 30, opacity: 0 });
+                    gsap.set(".animate-btn", { y: 20, opacity: 0 });
+                },
+                slideChangeTransitionEnd: function () {
+                    gsap.to(".animate-text", { y: 0, opacity: 1, stagger: 0.1, duration: 0.8, ease: "power2.out" });
+                    gsap.to(".animate-btn", { y: 0, opacity: 1, duration: 0.8, delay: 0.3, ease: "power2.out" });
+                }
+            }
+        });
+
+        // 3. Tilt Initialization
+        VanillaTilt.init(document.querySelectorAll(".movie-card"), {
+            max: 10, speed: 400, glare: true, "max-glare": 0.2, scale: 1.02
+        });
+
+        // 4. Seat Selection Logic
+        const seatGrid = document.getElementById('seatGrid');
+        const priceDisplay = document.getElementById('totalPrice');
+        let total = 0;
+        const ticketPrice = 14;
+
+        for (let i = 0; i < 48; i++) {
+            const seat = document.createElement('div');
+            seat.classList.add('seat');
+            if (Math.random() < 0.2) { seat.classList.add('occupied'); }
+
+            seat.addEventListener('click', () => {
+                if (!seat.classList.contains('occupied')) {
+                    seat.classList.toggle('selected');
+                    const selectedSeats = document.querySelectorAll('.seat.selected').length;
+                    total = selectedSeats * ticketPrice;
+                    priceDisplay.innerText = total;
+                }
+            });
+            seatGrid.appendChild(seat);
+        }
+
+        // 5. Link Buttons to Modal
+        document.querySelectorAll('.btn-primary-red, .btn-card-action').forEach(btn => {
+            btn.setAttribute('data-bs-toggle', 'modal');
+            btn.setAttribute('data-bs-target', '#seatModal');
+            btn.setAttribute('href', '#');
+        });
+    </script>
+</body>
+
+</html>

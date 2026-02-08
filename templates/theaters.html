@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMAX | Cinemas</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Kanit:ital,wght@0,400;0,800;1,800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --red: #D81F26;
+            --red-hover: #b9151b;
+            --white: #ffffff;
+            --text-dark: #1a1a1a;
+            --text-gray: #6c757d;
+            --success-green: #28a745;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            padding-top: 80px;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .brand-font {
+            font-family: 'Kanit', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            padding: 20px 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-brand {
+            color: var(--red) !important;
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .nav-link {
+            color: var(--text-dark) !important;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin: 0 10px;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            color: var(--red) !important;
+        }
+
+        .btn-nav-login {
+            background: var(--text-dark);
+            color: var(--white);
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-nav-login:hover {
+            background: var(--red);
+        }
+
+        /* --- THEATER LIST STYLES --- */
+        .page-header {
+            background: white;
+            padding: 60px 0 40px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 40px;
+        }
+
+        .theater-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            transition: 0.3s;
+            overflow: hidden;
+        }
+
+        .theater-card:hover {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+            border-color: #e0e0e0;
+        }
+
+        .theater-header {
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .theater-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+        }
+
+        .theater-loc {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        .feature-badge {
+            font-size: 0.75rem;
+            padding: 5px 10px;
+            background: #f8f9fa;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            color: #666;
+            margin-right: 5px;
+            font-weight: 600;
+        }
+
+        /* Screen & Show Section */
+        .screen-section {
+            background: #fafafa;
+            border-top: 1px solid #eee;
+            padding: 20px 25px;
+            display: none;
+            /* Hidden by default */
+        }
+
+        .screen-section.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .screen-row {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+
+        .screen-row:last-child {
+            border-bottom: none;
+        }
+
+        .screen-info {
+            width: 25%;
+        }
+
+        .screen-name {
+            font-weight: 700;
+            display: block;
+            font-size: 1rem;
+        }
+
+        .screen-format {
+            font-size: 0.8rem;
+            color: var(--success-green);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .showtime-btn {
+            background: white;
+            border: 1px solid #ddd;
+            color: var(--success-green);
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-right: 10px;
+            transition: 0.2s;
+        }
+
+        .showtime-btn:hover {
+            background: var(--success-green);
+            color: white;
+            border-color: var(--success-green);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(40, 167, 69, 0.2);
+        }
+
+        .toggle-icon {
+            transition: 0.3s;
+        }
+
+        .theater-card.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        /* --- MODAL STYLES (Reused) --- */
+        .modal-content {
+            border-radius: 16px;
+            border: none;
+        }
+
+        .screen-display {
+            background: #e9ecef;
+            height: 6px;
+            width: 60%;
+            margin: 30px auto;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .screen-display::after {
+            content: 'SCREEN';
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem;
+            color: #aaa;
+            letter-spacing: 1px;
+        }
+
+        .seat {
+            width: 28px;
+            height: 28px;
+            border: 1px solid #28a745;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #28a745;
+            font-size: 0.7rem;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        .seat.selected {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .seat.sold {
+            background-color: #e0e0e0;
+            border-color: #ccc;
+            color: transparent;
+            cursor: not-allowed;
+        }
+
+        .btn-pay {
+            background-color: var(--red);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .btn-pay:hover {
+            background-color: var(--red-hover);
+        }
+
+        /* Footer */
+        footer {
+            background: #1a1a1a;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}"><i class="fas fa-film me-2"></i>CINEMAX</a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'now_showing' %}">NOW SHOWING</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'theaters_list' %}"
+                            style="color: var(--red) !important;">CINEMAS</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">EXPERIENCES</a></li>
+                    <li class="nav-item ms-3"><a href="#" class="btn-nav-login">MY BOOKINGS</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-2">OUR CINEMAS</h1>
+            <p class="text-secondary">Find a theater near you and browse showtimes.</p>
+        </div>
+    </header>
+
+    <section class="container pb-5">
+
+        <div class="theater-card" id="theater1">
+            <div class="theater-header" onclick="toggleTheater('theater1')">
+                <div>
+                    <div class="theater-name">Cinemax Downtown</div>
+                    <div class="theater-loc"><i class="fas fa-map-marker-alt text-danger me-2"></i>City Center Mall, 3rd
+                        Floor</div>
+                    <div class="mt-2">
+                        <span class="feature-badge"><i class="fas fa-film"></i> IMAX</span>
+                        <span class="feature-badge"><i class="fas fa-wine-glass"></i> Gold Class</span>
+                        <span class="feature-badge"><i class="fas fa-parking"></i> Valet</span>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <button class="btn btn-outline-dark btn-sm rounded-pill px-3">View Screens <i
+                            class="fas fa-chevron-down ms-2 toggle-icon"></i></button>
+                </div>
+            </div>
+
+            <div class="screen-section">
+                <div class="screen-row">
+                    <div class="screen-info">
+                        <span class="screen-name">Screen 1</span>
+                        <span class="screen-format">IMAX LASER 3D</span>
+                    </div>
+                    <div class="d-flex flex-wrap">
+                        <button class="showtime-btn"
+                            onclick="openBooking('Cinemax Downtown', 'Screen 1', '10:30 AM')">10:30 AM</button>
+                        <button class="showtime-btn"
+                            onclick="openBooking('Cinemax Downtown', 'Screen 1', '01:45 PM')">01:45 PM</button>
+                        <button class="showtime-btn"
+                            onclick="openBooking('Cinemax Downtown', 'Screen 1', '05:00 PM')">05:00 PM</button>
+                        <button class="showtime-btn"
+                            onclick="openBooking('Cinemax Downtown', 'Screen 1', '09:15 PM')">09:15 PM</button>
+                    </div>
+                </div>
+                <div class="screen-row">
+                    <div class="screen-info">
+                        <span class="screen-name">Screen 2</span>
+                        <span class="screen-format">DOLBY ATMOS</span>
+                    </div>
+                    <div class="d-flex flex-wrap">
+                        <button class="showtime-btn"
+                            onclick="openBooking('Cinemax Downtown', 'Screen 2', '11:00 AM')">11:00 AM</button>
+                        <button class="showtime-btn"
+                            onclick="openBooking('Cinemax Downtown', 'Screen 2', '02:30 PM')">02:30 PM</button>
+                        <button class="showtime-btn"
+                            onclick="openBooking('Cinemax Downtown', 'Screen 2', '06:00 PM')">06:00 PM</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="theater-card" id="theater2">
+            <div class="theater-header" onclick="toggleTheater('theater2')">
+                <div>
+                    <div class="theater-name">Cinemax Westside</div>
+                    <div class="theater-loc"><i class="fas fa-map-marker-alt text-danger me-2"></i>West Avenue, Opp.
+                        Tech Park</div>
+                    <div class="mt-2">
+                        <span class="feature-badge"><i class="fas fa-video"></i> 4K Projection</span>
+                        <span class="feature-badge"><i class="fas fa-chair"></i> Recliners</span>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <button class="btn btn-outline-dark btn-sm rounded-pill px-3">View Screens <i
+                            class="fas fa-chevron-down ms-2 toggle-icon"></i></button>
+                </div>
+            </div>
+
+            <div class="screen-section">
+                <div class="screen-row">
+                    <div class="screen-info">
+                        <span class="screen-name">Screen 1</span>
+                        <span class="screen-format">RGB LASER</span>
+                    </div>
+                    <div class="d-flex flex-wrap">
+                        <button class="showtime-btn"
+                            onclick="openBooking('Cinemax Westside', 'Screen 1', '12:00 PM')">12:00 PM</button>
+                        <button class="showtime-btn"
+                            onclick="openBooking('Cinemax Westside', 'Screen 1', '03:30 PM')">03:30 PM</button>
+                        <button class="showtime-btn"
+                            onclick="openBooking('Cinemax Westside', 'Screen 1', '07:00 PM')">07:00 PM</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <div class="modal fade" id="bookingModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-bottom">
+                    <div>
+                        <h5 class="modal-title fw-bold" id="modalTitle">Select Seats</h5>
+                        <p class="text-secondary small mb-0" id="modalSubtitle">Theater Details</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="screen-display"></div>
+
+                    <div class="d-flex justify-content-center mb-4">
+                        <div id="seatMap"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-3 mb-3 text-small">
+                        <div class="d-flex align-items-center">
+                            <div
+                                style="width:15px;height:15px;border:1px solid #28a745;margin-right:5px;border-radius:3px;">
+                            </div> Available
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div style="width:15px;height:15px;background:#28a745;margin-right:5px;border-radius:3px;">
+                            </div> Selected
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div style="width:15px;height:15px;background:#e0e0e0;margin-right:5px;border-radius:3px;">
+                            </div> Sold
+                        </div>
+                    </div>
+                </div>
+                <div class="p-3 border-top bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <small class="text-muted">Total Amount</small>
+                            <h4 class="fw-bold m-0" id="totalPriceDisplay">₹0</h4>
+                        </div>
+                        <button class="btn-pay" style="width: 200px;"
+                            onclick="alert('Redirecting to Payment Gateway...')">PAY NOW</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-5 mt-5">
+        <div class="container text-center">
+            <p class="text-secondary small mb-0">&copy; 2024 Cinemax Inc. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 1. Accordion Logic
+        function toggleTheater(id) {
+            const card = document.getElementById(id);
+            card.classList.toggle('active');
+            const section = card.querySelector('.screen-section');
+            section.classList.toggle('show');
+        }
+
+        // 2. Booking Modal Logic
+        const bookingModal = new bootstrap.Modal(document.getElementById('bookingModal'));
+        let selectedSeats = [];
+        const TICKET_PRICE = 150;
+
+        function openBooking(theater, screen, time) {
+            document.getElementById('modalTitle').innerText = `Dune: Part Two (${time})`;
+            document.getElementById('modalSubtitle').innerText = `${theater} | ${screen}`;
+            generateSeats();
+            resetBooking();
+            bookingModal.show();
+        }
+
+        function generateSeats() {
+            const container = document.getElementById('seatMap');
+            container.innerHTML = '';
+
+            // Simple 5x8 Grid for demo
+            for (let row = 0; row < 5; row++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'd-flex justify-content-center';
+                for (let col = 1; col <= 8; col++) {
+                    const seat = document.createElement('div');
+                    seat.className = 'seat';
+                    seat.innerText = String.fromCharCode(65 + row) + col;
+
+                    if (Math.random() < 0.3) seat.classList.add('sold');
+                    else seat.onclick = function () { toggleSeat(this); };
+
+                    rowDiv.appendChild(seat);
+                }
+                container.appendChild(rowDiv);
+            }
+        }
+
+        function toggleSeat(el) {
+            if (el.classList.contains('sold')) return;
+            el.classList.toggle('selected');
+
+            const count = document.querySelectorAll('.seat.selected').length;
+            document.getElementById('totalPriceDisplay').innerText = '₹' + (count * TICKET_PRICE);
+        }
+
+        function resetBooking() {
+            selectedSeats = [];
+            document.getElementById('totalPriceDisplay').innerText = '₹0';
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Settlement Report - Cinemax</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+        :root {
+            --primary: #D81F26;
+            --dark: #1a1a1a;
+            --gray: #6c757d;
+            --light: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #555;
+            margin: 0;
+            padding: 40px 0;
+            color: var(--dark);
+        }
+
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            margin: 0 auto;
+            padding: 20mm;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .page {
+                box-shadow: none;
+                width: 100%;
+                margin: 0;
+                padding: 10mm;
+                /* Reduced padding for print */
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        /* Header */
+        .header {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        .report-title {
+            text-align: right;
+        }
+
+        .report-title h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+
+        .meta-info {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+
+        /* Table */
+        .table-container {
+            margin-bottom: 40px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            /* Compact for data */
+        }
+
+        th {
+            background: var(--dark);
+            color: white;
+            text-align: left;
+            padding: 12px 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background-color: #fcfcfc;
+        }
+
+        .amount-col {
+            text-align: right;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .status-settled {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-pending {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .status-processing {
+            background: #fff3cd;
+            color: #664d03;
+        }
+
+        /* Summary Section */
+        .summary-section {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .summary-box {
+            width: 300px;
+            background: var(--light);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .summary-row.total {
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+            margin-top: 10px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        /* Footer */
+        .footer {
+            position: absolute;
+            bottom: 20mm;
+            left: 20mm;
+            right: 20mm;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #999;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+
+        .btn-print {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--primary);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            z-index: 1000;
+            transition: 0.3s;
+        }
+
+        .btn-print:hover {
+            transform: translateY(-5px);
+            background: #b9151b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="btn-print no-print" onclick="window.print()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"
+            style="margin-right: 8px;">
+            <path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1" />
+            <path
+                d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2zM4 11a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" />
+        </svg>
+        Download PDF
+    </button>
+
+    <div class="page">
+        <div class="header">
+            <div class="brand">CINEMAX</div>
+            <div class="report-title">
+                <h1>Settlement Report</h1>
+                <div class="meta-info">Generated on: <span id="reportDate"></span></div>
+                <div class="meta-info">Report ID: #CNX-{{ request.user.id }}-{% now "U" %}</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Movie Title</th>
+                        <th class="amount-col">Total Sales</th>
+                        <th class="amount-col">Distributor (40%)</th>
+                        <th class="amount-col">Cinema (45%)</th>
+                        <th class="amount-col">Platform (15%)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in report_data %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ item.movie }}</td>
+                        <td class="amount-col">₹{{ item.sales }}</td>
+                        <td class="amount-col">₹{{ item.dist_share }}</td>
+                        <td class="amount-col">₹{{ item.theater_share }}</td>
+                        <td class="amount-col">₹{{ item.platform_share }}</td>
+                        <td>
+                            <span class="status-badge status-{{ item.status|lower }}">{{ item.status }}</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 30px; color: #999;">No transaction data
+                            available for this period.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="summary-section">
+            <div class="summary-box">
+                <div class="summary-row">
+                    <span>Total Revenue</span>
+                    <span style="font-weight: 600;">₹{{ total_revenue }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Distributor Payable</span>
+                    <span>₹{{ total_dist_share }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Platform Fee</span>
+                    <span>₹{{ total_platform_share }}</span>
+                </div>
+                <div class="summary-row total">
+                    <span>NET SETTLEMENT</span>
+                    <span>₹{{ net_settlement }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>This is a computer-generated document. No signature is required.</p>
+            <p>Cinemax Inc. | 123 Movie Street, Film City | support@cinemax.com</p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('reportDate').innerText = new Date().toLocaleString();
+    </script>
+</body>
+
+</html>

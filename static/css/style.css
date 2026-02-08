@@ -1,0 +1,82 @@
+/* MollywoodHub 3D Theme */
+:root {
+    --color-bg: #f8f9fa;
+    --color-surface: #ffffff;
+    --color-primary: #E50914;
+    --color-dark: #141414;
+    --perspective: 1200px;
+}
+
+body {
+    background-color: var(--color-bg);
+    color: var(--color-dark);
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+    perspective: var(--perspective);
+}
+
+/* 3D Utilities */
+.scene-3d {
+    transform-style: preserve-3d;
+    perspective: var(--perspective);
+}
+
+.tilt-card {
+    transition: transform 0.1s ease;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.tilt-content {
+    transform: translateZ(30px);
+}
+
+.shadow-3d {
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.1),
+        0 10px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* Floating Animation */
+@keyframes float-y {
+
+    0%,
+    100% {
+        transform: translateY(0) translateZ(0);
+    }
+
+    50% {
+        transform: translateY(-15px) translateZ(20px);
+    }
+}
+
+.animate-float {
+    animation: float-y 6s ease-in-out infinite;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-primary);
+    border-radius: 4px;
+}
+
+/* Navbar Glass */
+.glass-nav {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Hero Gradient */
+.hero-gradient {
+    background: linear-gradient(to top, #141414 0%, transparent 100%);
+}
